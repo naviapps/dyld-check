@@ -1,0 +1,28 @@
+[package]
+name = "dyld-check"
+version = "0.1.0"
+categories = ["command-line-utilities", "development-tools", "os::macos-apis"]
+edition = "2024"
+include = ["src/**", "tests/**", "README.md", "LICENSE"]
+keywords = ["macos", "dyld", "dylib", "rpath", "bundle"]
+license = "MIT"
+publish = ["crates-io"]
+repository = "https://github.com/naviapps/dyld-check"
+rust-version = "1.89"
+description = "Find out why a macOS app or tool would not launch on another Mac, before you ship it"
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+
+[[bin]]
+name = "dyld-check"
+required-features = ["cli"]
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"], optional = true }
+object = { version = "0.41.1", default-features = false, features = ["macho", "read_core", "std"] }
+plist = { version = "1.8", default-features = false }
+
+[dev-dependencies]
+tempfile = "3.20"

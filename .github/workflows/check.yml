@@ -1,0 +1,36 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          version: "2026.12.15"
+          cache: false
+          add_shims_to_path: false
+      - run: mise run check
+      - if: runner.os == 'Linux'
+        run: mise exec -- cargo package --locked
+      # Keep in sync with rust-version in Cargo.toml.
+      - if: runner.os == 'Linux'
+        run: mise exec -- rustup toolchain install 1.89 --profile minimal
+      - if: runner.os == 'Linux'
+        run: mise exec -- cargo +1.89 check --locked --all-targets
