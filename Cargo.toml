@@ -8,7 +8,7 @@ keywords = ["macos", "dyld", "dylib", "rpath", "bundle"]
 license = "MIT"
 publish = ["crates-io"]
 repository = "https://github.com/naviapps/dyld-check"
-rust-version = "1.89"
+rust-version = "1.88"
 description = "Find out why a macOS app or tool would not launch on another Mac, before you ship it"
 
 [features]

@@ -31,6 +31,6 @@ jobs:
         run: mise exec -- cargo package --locked
       # Keep in sync with rust-version in Cargo.toml.
       - if: runner.os == 'Linux'
-        run: mise exec -- rustup toolchain install 1.89 --profile minimal
+        run: mise exec -- rustup toolchain install 1.88 --profile minimal
       - if: runner.os == 'Linux'
-        run: mise exec -- cargo +1.89 check --locked --all-targets
+        run: mise exec -- cargo +1.88 check --locked --all-targets
