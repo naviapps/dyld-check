@@ -21,7 +21,7 @@ jobs:
   publish:
     needs: check
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.check.result == 'success') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment: release
     permissions:
@@ -33,9 +33,9 @@ jobs:
         with:
           persist-credentials: false
       - if: github.event_name == 'push'
-        uses: jdx/mise-action@v5.6.2
+        uses: jdx/mise-action@v5.9.0
         with:
-          version: "2026.12.15"
+          version: "2026.12.23"
           cache: false
           add_shims_to_path: false
       - name: Check release version
@@ -58,7 +58,7 @@ jobs:
   github-release:
     needs: publish
     if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: write

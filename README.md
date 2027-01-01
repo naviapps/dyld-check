@@ -7,16 +7,16 @@ Software can run on the Mac that built it and fail everywhere else with
 `dyld-check` reads the files without running them, follows the libraries the way
 dyld, the dynamic loader of macOS, does, and reports:
 
-| Kind                     | Problem                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `missing-library`        | A library is not where dyld looks for it                                       |
-| `external-library`       | A library exists only outside what you ship, as in `/opt/homebrew`             |
-| `missing-architecture`   | An executable or library lacks an architecture that it needs                   |
-| `different-team`         | A library and the hardened process that loads it are signed by different teams |
-| `different-install-name` | A hardened process loads a library by a file name that its install name lacks  |
-| `newer-macos`            | An executable or library was built for a newer macOS than you support          |
-| `duplicate-classes`      | Two images of one process define the same Objective-C classes                  |
-| `invalid-image`          | A Mach-O file is damaged, or dyld refuses to load it                           |
+| Kind                     | Problem                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `missing-library`        | A library is not where dyld looks for it                                                 |
+| `external-library`       | A library exists only outside what you ship, as in `/opt/homebrew`                       |
+| `missing-architecture`   | An executable or library lacks an architecture that it needs                             |
+| `different-team`         | A library and the hardened process that loads it are signed by different teams           |
+| `different-install-name` | A hardened process loads a library by another file name than the one in its install name |
+| `newer-macos`            | An executable or library was built for a newer macOS than you support                    |
+| `duplicate-classes`      | Two images of one process define the same Objective-C classes                            |
+| `invalid-image`          | A Mach-O file is damaged, or dyld refuses to load it                                     |
 
 It runs on macOS and Linux and needs no Xcode.
 
@@ -69,9 +69,9 @@ fn main() -> Result<(), dyld_check::Error> {
 - Each executable is followed on its own, with its `@executable_path`, the run paths that its libraries
   inherit, and the libraries that are already loaded under the same install name. Weakly linked
   libraries can be absent.
-- A plug-in or library that no executable links passes if any executable in the check can open it.
-  Without an executable, as in a framework on its own, `@rpath` and `@executable_path` depend on the
-  app that uses it, so only the other paths are checked.
+- If no executable links a plug-in or library, it is enough that one executable in the check can open
+  it. If you check a framework on its own, its `@rpath` and `@executable_path` paths are not checked,
+  because they depend on the app that uses it.
 - A process with the hardened runtime, which notarization requires, loads only libraries of its own
   signing team and of Apple. The entitlement `com.apple.security.cs.disable-library-validation` lifts
   this. For code that was built with an SDK of macOS 27 or later, the install name of an
@@ -81,18 +81,18 @@ fn main() -> Result<(), dyld_check::Error> {
   library that is missing elsewhere. Such a library is still reported.
 - The oldest supported macOS is the highest `LSMinimumSystemVersion` of the bundles around an
   executable. Without one, it is the version that the executable was built for. Only images that load
-  at launch are compared with it. One for a newer macOS can still start, but may use functions that are
-  not there.
+  at launch are compared with it. Software built for a newer macOS can still start, but may use
+  functions that are not there.
 - Duplicate Objective-C classes do not stop a launch. macOS picks one of them, which can break the code
   that expects the other. Most Swift classes are Objective-C classes, too.
 
 ## Limits
 
-- A library that the code opens by a path or links lazily (`-lazy-l`) is checked if it is included, but
-  not whether the code finds it. Missing symbols are not reported either. Test the software on a clean
-  Mac as well.
-- A library can depend on code that opens its dependencies first. The files do not show this, so such a
-  library is reported even if it works.
+- If the code opens a library by a path or links it lazily (`-lazy-l`), the library is checked if you
+  include it. Whether the code finds it is not checked. Missing symbols are not reported either. Test
+  the software on a clean Mac as well.
+- Some libraries work only because the app opens their dependencies first. The files do not show this,
+  so such a library is reported even if it works.
 - Search paths that the linker option `-dyld_env` adds to an executable are ignored. Libraries that are
   found only there are reported.
 - Duplicate classes are only found among the images that load at launch.
